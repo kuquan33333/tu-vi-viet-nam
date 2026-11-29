@@ -35,4 +35,11 @@ test('NT-00.2: chart Lighthouse performance gate requires three independent pass
  assert.match(gate,/chart-repeat-2/);
  assert.match(gate,/chart-repeat-3/);
  assert.match(gate,/score>=\.85/);
+ const pkg=JSON.parse(read('package.json'));
+ const parallelRunner=read('scripts/run-regression-tests.mjs');
+ assert.match(pkg.scripts.test,/node scripts\/run-regression-tests\.mjs/);
+ assert.match(parallelRunner,/const concurrency=3/);
+ assert.doesNotMatch(read('app/chart/page.tsx'),/import \{uncertainBirthOptions\} from '@\/lib\/ziwei\/share'/);
+ assert.match(read('app/chart/page.tsx'),/import\('\@\/lib\/ziwei\/share'\)/);
+ assert.match(runner,/run_parallel_seo_routes/);
 });

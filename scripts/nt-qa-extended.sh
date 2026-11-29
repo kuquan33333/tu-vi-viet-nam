@@ -110,16 +110,38 @@ if [[ -d out ]]; then
       if [[ -n "$chrome_path" && -x "$chrome_path" ]]; then
         export CHROME_PATH="$chrome_path"
         mkdir -p qa-artifacts/lighthouse
-        for route in home chart hop-ban lich-van-nien library cong-cu; do
+        # Keep all performance measurements serialized to avoid CPU contention and score noise.
+        for route in home chart lich-van-nien; do
           url="http://127.0.0.1:4173/$route"
           if [[ "$route" == "home" ]]; then url="http://127.0.0.1:4173/"; fi
-          categories=seo
-          if [[ "$route" =~ ^(home|chart|lich-van-nien)$ ]]; then categories=seo,accessibility,performance,best-practices; fi
-          run "lighthouse-$route" "$browser_modules/.bin/lighthouse" "$url" --only-categories="$categories" --output=json --output-path="qa-artifacts/lighthouse/$route.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          run "lighthouse-$route" "$browser_modules/.bin/lighthouse" "$url" --only-categories=seo,accessibility,performance,best-practices --output=json --output-path="qa-artifacts/lighthouse/$route.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
         done
         for repeat in 2 3; do
           run "lighthouse-chart-repeat-$repeat" "$browser_modules/.bin/lighthouse" http://127.0.0.1:4173/chart --only-categories=seo,accessibility,performance,best-practices --output=json --output-path="qa-artifacts/lighthouse/chart-repeat-$repeat.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
         done
+        # SEO-only routes have independent output files; parallelize these, never the performance runs.
+        run_parallel_seo_routes() {
+          local routes=(hop-ban library cong-cu) pids=() route
+          for route in "${routes[@]}"; do
+            (
+              "$browser_modules/.bin/lighthouse" "http://127.0.0.1:4173/$route" --only-categories=seo --output=json --output-path="qa-artifacts/lighthouse/$route.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet > "$work/.nt-qa/lighthouse-$route.log" 2>&1
+              rc=$?
+              printf '%s\\n' "$rc" > "$work/.nt-qa/lighthouse-$route.exit"
+              exit "$rc"
+            ) &
+            pids+=("$!")
+          done
+          for i in "${!pids[@]}"; do
+            route="${routes[$i]}"
+            printf '\\n=== lighthouse-%s (parallel SEO-only) ===\\n' "$route"
+            printf 'COMMAND: lighthouse http://127.0.0.1:4173/%s --only-categories=seo\\n' "$route"
+            if wait "${pids[$i]}"; then rc=0; else rc=$?; fi
+            cat "$work/.nt-qa/lighthouse-$route.log"
+            printf 'EXIT [lighthouse-%s]=%s\\n' "$route" "$rc"
+            if ((rc!=0)); then failed=1; fi
+          done
+        }
+        run_parallel_seo_routes
         run lighthouse-gates node scripts/check-seo-lighthouse.mjs
       else
         printf 'BLOCKED: could not resolve Playwright Chromium executable for Lighthouse.\n'; failed=1
