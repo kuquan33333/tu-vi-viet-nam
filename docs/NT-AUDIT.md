@@ -134,3 +134,26 @@
 - Modern context: Madan & Park (2024) and Keles, Lin & Adolphs (2021) are linked as scholarly context for validity, generalization and bias limits. No copyrighted modern text is reproduced.
 - Data batch: 50 glossary entries, 20 articles (12 distinct face-palace articles), unique stable IDs, source references, variation notes and non-predictive scope. Regression added at `scripts/regression/nt-historical-atlas.test.ts`.
 - This batch is not NT-01 acceptance. Exact palace regions and Lục Phủ details remain cross-reference-needed; full source page/image inspection and editorial review remain mandatory.
+
+
+## NT-03 — consented image intake checkpoint — 2026-11-29
+- Added `/nhan-tuong` route with explicit adult self-use consent for camera and file input. Camera does not start on page load; getUserMedia is called only after consent and a direct user click.
+- Camera selector supports front/webcam and rear-facing modes. Capture is manual only. Audio is disabled; tracks stop on explicit stop, pagehide, visibility hidden and component unmount.
+- JPEG/PNG/WebP upload is limited to 10 MB and normalized to a maximum 1280 px edge in browser memory. Rotation is preview-only; retake clears the preview. HEIC and automatic capture are not supported yet.
+- No image upload, network API, localStorage, sessionStorage, IndexedDB, analytics or persistent face storage is used by the intake component. Route-scoped camera permission is added; global camera denial remains in effect elsewhere.
+- Privacy page, sitemap, route label and tools menu updated. Regression tests cover consent, lifecycle cleanup, file constraints and no-network/local-only source contract.
+- NT-03 intake is not complete: browser behavior, permissions and physical iPhone/iPad tests still need Muse/owner QA. NT-02 inference is not integrated; no landmark result is claimed.
+
+
+## NT-02 runtime evaluation — privacy gate — 2026-11-29
+- Official `@mediapipe/tasks-vision` npm package was checked at version 1.2.3 (Apache-2.0). Its published privacy notice says input media is processed on-device but the Tasks APIs send performance/utilization metrics to Google. That conflicts with this project's stricter no-third-party-runtime-request contract unless an exact build is proven to suppress telemetry; self-hosting WASM/model assets alone does not resolve the notice. Do not add this as the production runtime now.
+- Alternative candidate: `@vladmandic/human` 3.3.6 (MIT). Its published SECURITY.md states that the library and demo do not send/share data with external targets or use analytics, and external connections are limited to explicitly configured model/input URLs. It exposes a 468-point FaceMesh path. Candidate only; not yet approved or integrated.
+- Remaining blockers before dependency/model integration: inspect exact package tarball and transitive dependencies; pin npm integrity; inspect exact face-mesh and face-detector model files; establish model-by-model upstream license and redistribution rights (the library states included models inherit original model licenses); record SHA-256 and asset sizes; enable only face detection/mesh and disable age, gender, emotion, face description/recognition and all other classification modules; self-host assets and capture browser requests proving zero external runtime traffic.
+- The 468-point alternative differs from the official MediaPipe Face Landmarker documentation's 478-point output. This is a documented implementation trade-off, not an equivalence claim. Landmark index mapping and geometric tests must target the selected model's exact topology.
+- No SDK dependency, model binary, mocked inference or network exception has been added. Runtime selection remains OPEN pending exact artifact/license/network audit.
+- References: https://www.npmjs.com/package/@mediapipe/tasks-vision ; https://developers.google.com/edge/mediapipe/solutions/privacy ; https://github.com/vladmandic/human/blob/main/SECURITY.md ; https://github.com/vladmandic/human/blob/main/package.json ; https://github.com/vladmandic/human-models .
+
+
+## NT-01 data correction note — 2026-11-29
+- Tứ Độc glossary entries are region labels (tai, mắt, miệng, mũi), not invented classical Chinese compound names. Ngũ Nhạc entries use the five region labels (trán, cằm, mũi, gò má trái, gò má phải), not unsupported directional labels.
+- Six-palace and twelve-palace precise boundaries remain cross-reference-needed. Current data records source headings and lexical labels only; it does not claim a fully verified map.
