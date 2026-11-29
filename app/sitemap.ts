@@ -9,7 +9,7 @@ export default function sitemap():MetadataRoute.Sitemap {
  const pages=[
   ['/',1],['/chart',.95],['/hop-ban',.85],['/cong-cu',.85],['/lich-van-nien',.85],
   ['/thien-ky',.8],['/dia-ky',.8],['/nhan-ky',.8],['/library',.82],
-  ['/knowledge',.8],['/terms',.3],['/privacy',.3]
+  ['/knowledge',.8],['/nhan-tuong',.8],['/terms',.3],['/privacy',.3]
  ] as const;
  const top=pages.map(([path,priority])=>({
   url:SITE_URL+path,priority,changeFrequency:'monthly' as const
