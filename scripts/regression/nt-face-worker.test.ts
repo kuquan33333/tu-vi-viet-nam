@@ -29,6 +29,7 @@ test('NT-02: only four pinned model assets are copied and every source is hash-c
  assert.equal((prepare.match(/gitBlobSha1:/g)||[]).length,4);
  assert.match(prepare,/createHash\('sha1'\)/);
  assert.match(prepare,/createHash\('sha256'\)/);
+ assert.match(prepare,/MAX_ASSET_BYTES=25\*1024\*1024/);
  assert.match(prepare,/25 MiB|25MB/);
  assert.equal(pkg.dependencies['@vladmandic/human'],'3.3.6');
  assert.equal(lock.packages['node_modules/@vladmandic/human'].version,'3.3.6');
