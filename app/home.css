@@ -1,6 +1,8 @@
 /* Home branding based on approved desktop/mobile references. Real DOM, not screenshot. */
 /* Defer below-the-fold section layout/paint while retaining semantic content in the document. */
 .home2 section:not(.home2-hero){content-visibility:auto;contain-intrinsic-size:auto 640px}
+/* The two-column preview is a below-fold unit on mobile; skip its grid/layout work until it approaches the viewport. */
+.home2 .home-preview-grid{content-visibility:auto;contain-intrinsic-size:auto 620px}
 .home2{color:var(--brand-navy)}
 .home2 .ui-container{width:calc(100% - 2 * var(--page-gutter));max-width:1320px;min-width:0}
 .home2-hero{position:relative;isolation:isolate;background:url('/brand/landscape.svg') center bottom/100% auto no-repeat;padding:28px 0 32px}

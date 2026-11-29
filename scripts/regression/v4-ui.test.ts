@@ -36,3 +36,17 @@ test('NT-00.2: chart Lighthouse performance gate requires three independent pass
  assert.match(gate,/chart-repeat-3/);
  assert.match(gate,/score>=\.85/);
 });
+
+test('NT-00.2: retain bounded regression concurrency and defer non-interactive Chart helpers',()=>{
+ const pkg=JSON.parse(read('package.json'));
+ const tests=[...pkg.scripts.test.matchAll(/scripts\/regression\/[a-z0-9-]+\.test\.ts/g)];
+ assert.equal(tests.length,34,'all 34 regression files remain in npm test');
+ assert.match(pkg.scripts.test,/node scripts\/run-regression-tests\.mjs/);
+ assert.match(read('scripts/run-regression-tests.mjs'),/const concurrency=3/);
+ const chart=read('app/chart/page.tsx');
+ assert.doesNotMatch(chart,/import \{uncertainBirthOptions\} from '@\/lib\/ziwei\/share'/);
+ assert.match(chart,/import\('\@\/lib\/ziwei\/share'\)/);
+ assert.match(read('app/home.css'),/\.home-preview-grid\{content-visibility:auto/);
+ assert.doesNotMatch(read('app/layout.tsx'),/BeVietnamPro-Medium/);
+ assert.doesNotMatch(read('components/ThemeProvider.tsx'),/useEffect|useState/);
+});

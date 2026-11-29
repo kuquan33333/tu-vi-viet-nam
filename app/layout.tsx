@@ -18,8 +18,7 @@ import { SITE_NAME, SITE_DESCRIPTION } from '@/lib/seo/metadata';
 const Be_Vietnam_Pro = localFont({
   src: [
     {path:'./fonts/BeVietnamPro-Regular.woff2',weight:'400',style:'normal'},
-    {path:'./fonts/BeVietnamPro-Medium.woff2',weight:'500',style:'normal'},
-    {path:'./fonts/BeVietnamPro-SemiBold.woff2',weight:'600',style:'normal'},
+        {path:'./fonts/BeVietnamPro-SemiBold.woff2',weight:'600',style:'normal'},
   ],
   display:'swap',variable:'--font-be-vietnam',preload:false,
 });

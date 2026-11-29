@@ -13,7 +13,6 @@ const ChartBoard=dynamic(()=>import('@/components/ChartBoard'),{loading:()=> <p 
 import type {TimeView} from '@/components/TimeNav';
 const TimeNav=dynamic(()=>import('@/components/TimeNav'));
 
-import {uncertainBirthOptions} from '@/lib/ziwei/share';
 import type {BirthInfo,ZiweiChart,Palace,Star} from '@/lib/ziwei/types';
 const BRANCHES:readonly string[]=['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
 const READING_NOTICE='Đây là cách trình bày dữ liệu lá số theo học thuyết Tử Vi truyền thống; không có cơ sở để xác định mức độ tương hợp hay tiên đoán chắc chắn sự kiện đời sống.';
@@ -102,7 +101,7 @@ export default function ChartPage(){
   }).catch(()=>{if(active)setFeedback('Không thể mở hồ sơ đã lưu, vui lòng thử lại.')});
   return()=>{active=false};
  },[]);
- async function onUncertain(form:BirthFormState){try{const {generateChart}=await import('@/lib/ziwei/algorithm');setOptions(uncertainBirthOptions(form).map(b=>generateChart(b)));setFeedback('');}catch{setFeedback('Không thể tạo các phương án; kiểm tra ngày và nơi sinh.');}}
+ async function onUncertain(form:BirthFormState){try{const [{generateChart},{uncertainBirthOptions}]=await Promise.all([import('@/lib/ziwei/algorithm'),import('@/lib/ziwei/share')]);setOptions(uncertainBirthOptions(form).map(b=>generateChart(b)));setFeedback('');}catch{setFeedback('Không thể tạo các phương án; kiểm tra ngày và nơi sinh.');}}
  async function onGenerated(birth:BirthInfo){
   setOptions([]);
   try{
