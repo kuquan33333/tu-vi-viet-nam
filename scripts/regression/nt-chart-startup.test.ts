@@ -22,3 +22,15 @@ test('NT-00.2: light birth form helpers retain the established true-solar and la
  assert.match(helpers,/utcOffsetMinutes:\s*form\.utcOffsetMinutes\?\?420/);
  assert.doesNotMatch(helpers,/PROVINCES|legacy-birthplaces|fetch\(/);
 });
+test('NT-00.2: home defers below-fold layout and avoids eager decorative hero image priority',()=>{
+ const home=read('app/page.tsx'),css=read('app/home.css');
+ assert.match(home,/className="hero-blossom" loading="lazy"/);
+ assert.match(home,/width=\{256\} height=\{228\} loading="lazy" fetchPriority="low"/);
+ assert.match(css,/\.home-primary-grid\{content-visibility:auto/);
+ assert.match(css,/\.home2-hero\{position:relative;isolation:isolate;contain:layout style/);
+});
+test('NT-00.2: Header does not trigger a redundant state update on initial hydration',()=>{
+ const header=read('components/ui/Header.tsx');
+ assert.match(header,/const previousPath=useRef\(path\)/);
+ assert.match(header,/if\(previousPath\.current!==path\)/);
+});
