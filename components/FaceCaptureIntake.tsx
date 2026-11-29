@@ -2,7 +2,8 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 const MAX_BYTES=10*1024*1024, MAX_EDGE=1280;
 const TYPES=['image/jpeg','image/png','image/webp'];
-type Preview={url:string;width:number;height:number;source:'camera'|'file'};
+type Preview={url:string;blob:Blob;width:number;height:number;source:'camera'|'file'};
+type WorkerResponse={type:'result';id:number;backend:'webgl'|'cpu';faces:Array<{score:number;landmarks:number}>}|{type:'error';id:number;message:string};
 function toJpeg(canvas:HTMLCanvasElement):Promise<Blob>{return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Không thể xử lý ảnh.')),'image/jpeg',.9));}
 async function prepareImage(file:File){
  const bitmap=await createImageBitmap(file);
@@ -16,16 +17,16 @@ async function prepareImage(file:File){
  }finally{bitmap.close();}
 }
 export default function FaceCaptureIntake(){
- const video=useRef<HTMLVideoElement>(null),input=useRef<HTMLInputElement>(null),stream=useRef<MediaStream|null>(null);
+ const video=useRef<HTMLVideoElement>(null),input=useRef<HTMLInputElement>(null),stream=useRef<MediaStream|null>(null),workerRef=useRef<Worker|null>(null),requestId=useRef(0),cameraRequest=useRef(0);
  const [cameraConsent,setCameraConsent]=useState(false),[imageConsent,setImageConsent]=useState(false);
  const [facing,setFacing]=useState<'user'|'environment'>('user'),[active,setActive]=useState(false);
  const [preview,setPreview]=useState<Preview|null>(null),[rotation,setRotation]=useState(0);
- const [message,setMessage]=useState('Chưa bật camera hoặc chọn ảnh.'),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- const stopCamera=useCallback(()=>{stream.current?.getTracks().forEach(track=>track.stop());stream.current=null;if(video.current)video.current.srcObject=null;setActive(false);},[]);
+ const [message,setMessage]=useState('Chưa bật camera hoặc chọn ảnh.'),[error,setError]=useState(''),[busy,setBusy]=useState(false),[analysis,setAnalysis]=useState(''),[analysisBusy,setAnalysisBusy]=useState(false);
+ const stopCamera=useCallback(()=>{cameraRequest.current+=1;stream.current?.getTracks().forEach(track=>track.stop());stream.current=null;if(video.current)video.current.srcObject=null;setActive(false);},[]);
  useEffect(()=>{
   const hidden=()=>{if(document.visibilityState==='hidden')stopCamera();};
   window.addEventListener('pagehide',stopCamera);document.addEventListener('visibilitychange',hidden);
-  return()=>{window.removeEventListener('pagehide',stopCamera);document.removeEventListener('visibilitychange',hidden);stopCamera();};
+  return()=>{window.removeEventListener('pagehide',stopCamera);document.removeEventListener('visibilitychange',hidden);stopCamera();workerRef.current?.terminate();workerRef.current=null;};
  },[stopCamera]);
  useEffect(()=>{if(active&&video.current&&stream.current){video.current.srcObject=stream.current;void video.current.play().catch(()=>setError('Không thể phát luồng camera.'));}},[active]);
  useEffect(()=>{if(preview?.url)return()=>URL.revokeObjectURL(preview.url);return undefined;},[preview]);
@@ -33,7 +34,10 @@ export default function FaceCaptureIntake(){
   setError('');if(!cameraConsent){setError('Cần đồng ý rõ ràng trước khi bật camera.');return;}
   if(!navigator.mediaDevices?.getUserMedia){setError('Trình duyệt không hỗ trợ camera; bạn vẫn có thể duyệt nội dung.');return;}
   stopCamera();
-  try{stream.current=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:960}}});setActive(true);setMessage('Camera đã bật. Chỉ chụp khi bạn bấm nút thủ công.');}
+  const request=cameraRequest.current;
+  try{const nextStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:960}}});
+   if(request!==cameraRequest.current){nextStream.getTracks().forEach(track=>track.stop());return;}
+   stream.current=nextStream;setActive(true);setMessage('Camera đã bật. Chỉ chụp khi bạn bấm nút thủ công.');}
   catch{setError('Không thể truy cập camera. Kiểm tra quyền trình duyệt hoặc tiếp tục không dùng camera.');}
  }
  async function capture(){
@@ -43,7 +47,7 @@ export default function FaceCaptureIntake(){
    canvas.width=Math.max(1,Math.round(el.videoWidth*scale));canvas.height=Math.max(1,Math.round(el.videoHeight*scale));
    const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Không thể tạo vùng xử lý ảnh.');
    ctx.drawImage(el,0,0,canvas.width,canvas.height);const blob=await toJpeg(canvas);
-   setPreview({url:URL.createObjectURL(blob),width:canvas.width,height:canvas.height,source:'camera'});setRotation(0);
+   setPreview({url:URL.createObjectURL(blob),blob,width:canvas.width,height:canvas.height,source:'camera'});setRotation(0);setAnalysis('');
    setMessage('Ảnh chụp chỉ được giữ trong bộ nhớ trang; chưa có phân tích landmark.');stopCamera();
   }catch(e){setError(e instanceof Error?e.message:'Không thể chụp ảnh.');}finally{setBusy(false);}
  }
@@ -52,9 +56,30 @@ export default function FaceCaptureIntake(){
   if(!imageConsent){setError('Cần xác nhận quyền sử dụng ảnh trước khi chọn tệp.');return;}
   if(!TYPES.includes(file.type)){setError('Chỉ nhận JPEG, PNG hoặc WebP. HEIC chưa được hỗ trợ.');return;}
   if(file.size>MAX_BYTES){setError('Ảnh vượt giới hạn 10 MB.');return;}
-  setBusy(true);try{const result=await prepareImage(file);setPreview({url:URL.createObjectURL(result.blob),width:result.width,height:result.height,source:'file'});setRotation(0);setMessage('Ảnh đã được thu nhỏ tối đa 1280 px và giữ trong bộ nhớ trang.');}
+  setBusy(true);try{const result=await prepareImage(file);setPreview({url:URL.createObjectURL(result.blob),blob:result.blob,width:result.width,height:result.height,source:'file'});setRotation(0);setAnalysis('');setMessage('Ảnh đã được thu nhỏ tối đa 1280 px và giữ trong bộ nhớ trang.');}
   catch(e){setError(e instanceof Error?e.message:'Không thể đọc ảnh.');}
   finally{setBusy(false);if(input.current)input.current.value='';}
+ }
+ async function analyzeLocal(){
+  if(!preview||analysisBusy)return;
+  const id=++requestId.current;setAnalysisBusy(true);setAnalysis('Đang tải mô hình FaceMesh cục bộ trong Worker…');setError('');
+  try{
+   let instance=workerRef.current;
+   if(!instance){
+    instance=new Worker(new URL('../workers/face-landmarker.worker.ts',import.meta.url),{type:'module'});
+    workerRef.current=instance;
+    instance.onmessage=(event:MessageEvent<WorkerResponse>)=>{
+     const data=event.data;if(data.id!==requestId.current)return;
+     if(data.type==='error'){setAnalysis(data.message);setAnalysisBusy(false);return;}
+     const count=data.faces.length,points=data.faces.reduce((sum,face)=>sum+face.landmarks,0);
+     setAnalysis(count===0?'Không phát hiện khuôn mặt trong ảnh. Hãy thử ảnh rõ hơn.':`Đã phát hiện ${count} khuôn mặt và ${points} mốc hình học (backend ${data.backend.toUpperCase()}). Không phân loại tính cách hoặc thuộc tính cá nhân.`);
+     setAnalysisBusy(false);
+    };
+    instance.onerror=()=>{setAnalysis('Worker landmark gặp lỗi. Hãy thử lại hoặc dùng trình duyệt khác.');setAnalysisBusy(false);};
+   }
+   const bitmap=await createImageBitmap(preview.blob);
+   instance.postMessage({type:'detect',id,bitmap},[bitmap]);
+  }catch(cause){setAnalysis(cause instanceof Error?cause.message:'Không thể khởi tạo xử lý ảnh cục bộ.');setAnalysisBusy(false);}
  }
  return <section className="face-intake" aria-labelledby="face-intake-title">
   <div className="face-intake-grid">
@@ -78,10 +103,12 @@ export default function FaceCaptureIntake(){
     {!active&&!preview&&<div className="face-intake-placeholder"><span aria-hidden="true">◎</span><p>Chưa có ảnh</p><small>Không yêu cầu quyền camera để duyệt nội dung.</small></div>}
     {preview&&<div className="face-intake-preview-actions"><span>{preview.width} × {preview.height} px · {preview.source==='camera'?'Camera':'Tệp ảnh'}</span>
      <button type="button" onClick={()=>setRotation(v=>(v+90)%360)} disabled={busy}>Xoay xem trước 90°</button>
-     <button type="button" onClick={()=>{setPreview(null);setRotation(0);setMessage('Đã bỏ ảnh xem trước.');setError('');}} disabled={busy}>Bỏ ảnh / chụp lại</button>
+     <button type="button" onClick={()=>void analyzeLocal()} disabled={busy||analysisBusy}>Phân tích landmark cục bộ</button>
+     <button type="button" onClick={()=>{requestId.current+=1;setPreview(null);setRotation(0);setAnalysis('');setAnalysisBusy(false);setMessage('Đã bỏ ảnh xem trước.');setError('');}} disabled={busy||analysisBusy}>Bỏ ảnh / chụp lại</button>
     </div>}
+    {analysis&&<p className="face-intake-status" role="status">{analysis}</p>}
    </div>
   </div>
-  <div className="face-intake-notice"><strong>Giới hạn checkpoint:</strong> chỉ tiếp nhận, thu nhỏ, xoay xem trước và chụp thủ công trong bộ nhớ trang. Chưa chạy mô hình landmark, chưa tự chụp, không lưu ảnh vào hồ sơ và không gửi ảnh ra mạng. Rời trang hoặc chuyển tab nền sẽ dừng camera.</div>
+  <div className="face-intake-notice"><strong>Giới hạn checkpoint:</strong> chỉ tiếp nhận, thu nhỏ, xoay xem trước, chụp thủ công và chạy FaceMesh cục bộ trong Worker. Không lưu ảnh vào hồ sơ và không gửi ảnh ra mạng. Tự chụp tự động chưa được hỗ trợ. Rời trang hoặc chuyển tab nền sẽ dừng camera.</div>
  </section>;
 }
