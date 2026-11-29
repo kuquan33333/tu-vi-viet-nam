@@ -1,4 +1,4 @@
-import Human from '@vladmandic/human/dist/human.esm.js';
+import Human from 'human-browser-runtime';
 
 type Backend = 'webgl' | 'cpu';
 type Request = { type: 'detect'; id: number; bitmap: ImageBitmap } | { type: 'dispose' };

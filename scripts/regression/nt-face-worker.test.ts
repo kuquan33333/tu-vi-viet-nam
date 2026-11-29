@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,statSync} from 'node:fs';
 const worker=readFileSync('workers/face-landmarker.worker.ts','utf8');
 const intake=readFileSync('components/FaceCaptureIntake.tsx','utf8');
 const prepare=readFileSync('scripts/prepare-face-landmarker-assets.mjs','utf8');
@@ -36,6 +36,13 @@ test('NT-02: only four pinned model assets are copied and every source is hash-c
 });
 
 test('NT-02: worker explicitly resolves the browser ESM entry, never the Node entry',()=>{
- assert.match(worker,/from '@vladmandic\/human\/dist\/human\.esm\.js'/);
+ assert.match(worker,/from 'human-browser-runtime'/);
+ const config=JSON.parse(readFileSync('tsconfig.json','utf8'));
+ const entry='./node_modules/@vladmandic/human/dist/human.esm.js';
+ assert.deepEqual(config.compilerOptions.paths['human-browser-runtime'],[entry]);
+ assert.ok(statSync(entry).isFile(),'installed browser ESM entry must exist');
+ const installed=JSON.parse(readFileSync('node_modules/@vladmandic/human/package.json','utf8'));
+ assert.equal(installed.version,'3.3.6');
+ assert.match(readFileSync('types/human-browser.d.ts','utf8'),/declare module 'human-browser-runtime'/);
  assert.doesNotMatch(worker,/from '@vladmandic\/human'|human\.node|tfjs-node/);
 });

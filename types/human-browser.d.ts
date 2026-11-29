@@ -1,3 +1,3 @@
-declare module '@vladmandic/human/dist/human.esm.js' {
+declare module 'human-browser-runtime' {
   export { default } from '@vladmandic/human';
 }

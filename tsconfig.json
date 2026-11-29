@@ -24,6 +24,9 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "human-browser-runtime": [
+        "./node_modules/@vladmandic/human/dist/human.esm.js"
       ]
     },
     "target": "ES2017"

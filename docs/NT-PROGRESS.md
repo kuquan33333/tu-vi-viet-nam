@@ -179,3 +179,9 @@ Send the complete TXT plus the emitted `NT-ARTIFACTS-*.tar.gz`, `NT-EDGE-HEADERS
 - Expand short historical articles with source-bounded editorial explanations; retain >80 characters, >=20 articles, unique IDs and source links. Correct WebGL constructor and whitespace-tolerant asset ceiling assertions without changing their requirements.
 - Human 3.3.6 package exports explicitly expose `./dist/human.esm.js`; import this browser entry inside the worker rather than the root package (whose node condition selects human.node.js). Add a type-only declaration mapping to upstream types, no native TensorFlow dependency. Actual native/static build and browser inference remain unverified until QA.
 - NT-00.2 remains OPEN; no phase advancement, no production deploy, no changed Lighthouse thresholds.
+
+
+## NT-02 build resolution hotfix — 2026-11-29
+- Baseline 014834661c9aae696f6d0776b5c39ec8ce6b784e: all 38 regression files and typecheck passed; native/static builds failed because the installed package rejected the explicit ESM subpath through its exports map. Prior upstream repository metadata did not prove the installed package's exports behavior.
+- Resolve the browser ESM file directly through a dedicated tsconfig paths alias `human-browser-runtime`, using the pinned installed dependency rather than package subpath resolution. Next.js supports tsconfig paths in webpack builds; static export retains the same tsconfig. No native TensorFlow package, vendored library, server inference, or disabled FaceMesh. Existing runtime configuration is unchanged.
+- Regression now checks the alias, actual installed browser file existence, installed version and type declaration, not just a source regex. Full native/static build and browser runtime still require Muse verification. NT-00.2 remains OPEN, all gates unchanged; no production deployment or phase advancement.
