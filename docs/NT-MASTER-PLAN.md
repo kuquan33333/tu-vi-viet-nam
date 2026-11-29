@@ -132,3 +132,7 @@
 
 ## NT-02 runtime choice record — 2026-11-29
 The MediaPipe Tasks privacy notice reports performance/utilization metrics to Google. The no-third-party-runtime-request requirement remains unchanged. Evaluate an alternative local FaceMesh implementation only after its exact SDK, model weights, upstream licenses, integrity hashes, asset sizes and browser network behavior are verified. Do not weaken privacy policy to accommodate a runtime.
+
+
+## NT-02 alternative model topology note — 2026-11-29
+The local runtime candidate uses 468-point FaceMesh, not the official MediaPipe Tasks 478-point/52-blendshape contract. Preserve the privacy gate, document the exact 468-point topology and validate all landmark indices before NT-05. Do not claim blendshape output or MediaPipe Tasks equivalence.
