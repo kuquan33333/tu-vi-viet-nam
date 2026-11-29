@@ -4,6 +4,7 @@ type Backend = 'webgl' | 'cpu';
 type Request = { type: 'detect'; id: number; bitmap: ImageBitmap } | { type: 'dispose' };
 type Response = { type: 'result'; id: number; backend: Backend; faces: Array<{ score: number; landmarks: number }> } | { type: 'error'; id: number; message: string };
 type Runtime = InstanceType<typeof Human>;
+const MAX_MODEL_ASSET_BYTES = 25 * 1024 * 1024;
 const scope = self as unknown as { onmessage: ((event: MessageEvent<Request>) => void) | null; postMessage: (message: Response) => void };
 let runtime: Runtime | null = null;
 let loading: Promise<Runtime> | null = null;
@@ -48,7 +49,7 @@ async function getRuntime(): Promise<Runtime> {
         await gpu.load();
         return gpu;
       } catch {
-        gpu.models.reset();
+        try { gpu.models.reset(); } catch { /* best-effort release after failed GPU init */ }
         try { gpu.tf?.disposeVariables?.(); } catch { /* best-effort release after failed GPU init */ }
         const cpu = new Human(createConfig('cpu'));
         await cpu.load();
