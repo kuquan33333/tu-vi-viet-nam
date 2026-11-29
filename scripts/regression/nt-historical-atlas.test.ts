@@ -26,7 +26,7 @@ test('NT-01: source register, 50 glossary terms and at least 20 source-linked ar
   assert.equal(new Set(FACE_ATLAS_ARTICLES.map((article) => article.id)).size, FACE_ATLAS_ARTICLES.length);
   for (const article of FACE_ATLAS_ARTICLES) {
     assert.ok(article.title.trim());
-    assert.ok(article.body.length > 80);
+    assert.ok(article.body.length > 80, `article ${article.id}: ${article.body.length} characters; requires >80`);
     assert.ok(article.sourceIds.length > 0);
     for (const id of article.sourceIds) assert.ok(sourceIds.has(id), `unknown source ${id} in ${article.id}`);
     assert.ok(article.editorialBoundary.length > 15);

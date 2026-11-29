@@ -48,5 +48,6 @@ test('NT-00.2: retain bounded regression concurrency and defer non-interactive C
  assert.match(chart,/import\('\@\/lib\/ziwei\/share'\)/);
  assert.match(read('app/home.css'),/\.home-preview-grid\{content-visibility:auto/);
  assert.doesNotMatch(read('app/layout.tsx'),/BeVietnamPro-Medium/);
- assert.doesNotMatch(read('components/ThemeProvider.tsx'),/useEffect|useState/);
+ assert.doesNotMatch(read('components/ThemeProvider.tsx'),/useState/);
+ assert.match(read('components/ThemeProvider.tsx'),/dataset\.themeReady='true'/);
 });

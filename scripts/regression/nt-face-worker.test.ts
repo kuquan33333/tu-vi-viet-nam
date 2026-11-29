@@ -9,7 +9,7 @@ const lock=JSON.parse(readFileSync('package-lock.json','utf8'));
 test('NT-02: local FaceMesh worker pins same-origin models and disables all unrelated classifiers',()=>{
  assert.match(worker,/modelBasePath:\s*'\/models\/face-landmarker\//);
  assert.match(worker,/cacheModels:\s*false/);
- assert.match(worker,/backend:\s*'webgl'/);
+ assert.match(worker,/new Human\(createConfig\('webgl'\)\)/);
  assert.match(worker,/createConfig\('cpu'\)/);
  assert.match(worker,/modelPath:\s*'blazeface\.json'/);
  assert.match(worker,/modelPath:\s*'facemesh\.json'/);
@@ -29,8 +29,13 @@ test('NT-02: only four pinned model assets are copied and every source is hash-c
  assert.equal((prepare.match(/gitBlobSha1:/g)||[]).length,4);
  assert.match(prepare,/createHash\('sha1'\)/);
  assert.match(prepare,/createHash\('sha256'\)/);
- assert.match(prepare,/MAX_ASSET_BYTES=25\*1024\*1024/);
+ assert.match(prepare,/MAX_ASSET_BYTES\s*=\s*25\s*\*\s*1024\s*\*\s*1024/);
  assert.match(prepare,/25 MiB|25MB/);
  assert.equal(pkg.dependencies['@vladmandic/human'],'3.3.6');
  assert.equal(lock.packages['node_modules/@vladmandic/human'].version,'3.3.6');
+});
+
+test('NT-02: worker explicitly resolves the browser ESM entry, never the Node entry',()=>{
+ assert.match(worker,/from '@vladmandic\/human\/dist\/human\.esm\.js'/);
+ assert.doesNotMatch(worker,/from '@vladmandic\/human'|human\.node|tfjs-node/);
 });
