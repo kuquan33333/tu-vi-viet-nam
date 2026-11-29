@@ -9,13 +9,13 @@ async function worker(){
   const index=cursor++;
   if(index>=files.length)return;
   const file=files[index];
-  process.stdout.write('\\n=== regression '+file+' ===\\n');
+  process.stdout.write('\n=== regression '+file+' ===\n');
   const code=await new Promise(resolve=>{
    const child=spawn(process.execPath,['--import','tsx',file],{stdio:'inherit',env:process.env});
    child.once('error',error=>{console.error(error);resolve(1);});
    child.once('close',value=>resolve(value??1));
   });
-  if(code!==0){failed++;process.stderr.write('FAILED '+file+' (exit '+code+')\\n');}
+  if(code!==0){failed++;process.stderr.write('FAILED '+file+' (exit '+code+')\n');}
  }
 }
 await Promise.all(Array.from({length:Math.min(concurrency,files.length)},()=>worker()));

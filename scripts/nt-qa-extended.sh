@@ -126,18 +126,18 @@ if [[ -d out ]]; then
             (
               "$browser_modules/.bin/lighthouse" "http://127.0.0.1:4173/$route" --only-categories=seo --output=json --output-path="qa-artifacts/lighthouse/$route.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet > "$work/.nt-qa/lighthouse-$route.log" 2>&1
               rc=$?
-              printf '%s\\n' "$rc" > "$work/.nt-qa/lighthouse-$route.exit"
+              printf '%s\n' "$rc" > "$work/.nt-qa/lighthouse-$route.exit"
               exit "$rc"
             ) &
             pids+=("$!")
           done
           for i in "${!pids[@]}"; do
             route="${routes[$i]}"
-            printf '\\n=== lighthouse-%s (parallel SEO-only) ===\\n' "$route"
-            printf 'COMMAND: lighthouse http://127.0.0.1:4173/%s --only-categories=seo\\n' "$route"
+            printf '\n=== lighthouse-%s (parallel SEO-only) ===\n' "$route"
+            printf 'COMMAND: lighthouse http://127.0.0.1:4173/%s --only-categories=seo\n' "$route"
             if wait "${pids[$i]}"; then rc=0; else rc=$?; fi
             cat "$work/.nt-qa/lighthouse-$route.log"
-            printf 'EXIT [lighthouse-%s]=%s\\n' "$route" "$rc"
+            printf 'EXIT [lighthouse-%s]=%s\n' "$route" "$rc"
             if ((rc!=0)); then failed=1; fi
           done
         }
