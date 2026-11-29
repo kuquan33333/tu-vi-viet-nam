@@ -5,7 +5,7 @@ import Icon,{type IconName} from '../Icon';
 import BrandMark from './BrandMark';
 export const desktopLinks=[{href:'/',label:'Trang chủ'},{href:'/chart',label:'Lập lá số'},{href:'/lich-van-nien',label:'Lịch Vạn Niên'},{href:'/hop-ban',label:'Hợp bàn'},{href:'/library',label:'Thư viện'}];
 const symbols:Record<string,IconName>={'/':'home','/chart':'chart','/lich-van-nien':'calendar','/hop-ban':'compare','/library':'book'};
-const toolLinks=[{href:'/cong-cu',label:'Tất cả công cụ'},{href:'/thien-ky',label:'Thiên Kỷ'},{href:'/dia-ky',label:'Địa Kỷ'},{href:'/nhan-ky',label:'Nhân Kỷ'},{href:'/knowledge',label:'Kho kiến thức'},{href:'/ho-so',label:'Hồ sơ'}];
+const toolLinks=[{href:'/cong-cu',label:'Tất cả công cụ'},{href:'/thien-ky',label:'Thiên Kỷ'},{href:'/dia-ky',label:'Địa Kỷ'},{href:'/nhan-ky',label:'Nhân Kỷ'},{href:'/knowledge',label:'Kho kiến thức'},{href:'/nhan-tuong',label:'Nhân Tướng Học'},{href:'/ho-so',label:'Hồ sơ'}];
 export function isActive(path:string,href:string){return href==='/'?path==='/':path===href||path.startsWith(href+'/')}
 const allLinks=[...desktopLinks,...toolLinks];
 export default function Header({path}:{path:string}){
