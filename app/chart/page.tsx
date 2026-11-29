@@ -4,7 +4,6 @@ import Link from 'next/link';
 import type {BirthFormState} from '@/components/BirthForm';
 import dynamic from 'next/dynamic';
 import Icon from '@/components/Icon';
-import ChartGrid from '@/components/ui/ChartGrid';
 import {starLabel} from '@/components/ui/star-labels';
 import './chart-ui.css';
 const BirthForm=dynamic(()=>import('@/components/BirthForm'),{loading:()=> <p role="status">Đang tải biểu mẫu ngày giờ sinh…</p>});
@@ -139,7 +138,7 @@ export default function ChartPage(){
     <aside className="ui-card ui-card-large chart3-preview">
       <p className="ui-eyebrow">Bạn sẽ nhận được</p>
       <ol><li>12 cung và 14 chính tinh</li><li>Tứ Hóa, đại hạn, lưu niên</li><li>Giải nghĩa từng sao</li><li>Lưu hồ sơ, in khổ A4</li></ol>
-      <ChartGrid empty center={null}/>
+      <div className="chart3-preview-placeholder" aria-hidden="true"/>
       <p className="chart3-hint">Lá số sẽ hiện ở đây sau khi bạn lập.</p>
     </aside>
    </div>

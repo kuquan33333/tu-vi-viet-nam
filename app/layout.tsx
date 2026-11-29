@@ -21,7 +21,7 @@ const Be_Vietnam_Pro = localFont({
     {path:'./fonts/BeVietnamPro-Regular.woff2',weight:'400',style:'normal'},
         {path:'./fonts/BeVietnamPro-SemiBold.woff2',weight:'600',style:'normal'},
   ],
-  display:'swap',variable:'--font-be-vietnam',preload:false,
+  display:'swap',variable:'--font-be-vietnam',preload:true,
 });
 const Noto_Serif = localFont({
   src:'./fonts/NotoSerif-Bold-latin.woff2',weight:'700',style:'normal',

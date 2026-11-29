@@ -36,3 +36,19 @@ test('NT-00.2: Header does not trigger a redundant state update on initial hydra
  assert.match(header,/const previousPath=useRef\(path\)/);
  assert.match(header,/if\(previousPath\.current!==path\)/);
 });
+
+test('NT-00.2: theme readiness is restored without a React state update',()=>{
+ const theme=read('components/ThemeProvider.tsx');
+ assert.match(theme,/useEffect\(\(\)=>\{/);
+ assert.match(theme,/root\.dataset\.themeReady='true'/);
+ assert.match(theme,/root\.dataset\.theme!=='light'/);
+ assert.doesNotMatch(theme,/useState/);
+});
+test('NT-00.2: first-viewport performance keeps hero assets prioritized and Chart preview deferred',()=>{
+ const layout=read('app/layout.tsx'),home=read('app/page.tsx'),chart=read('app/chart/page.tsx'),css=read('app/chart/chart-ui.css');
+ assert.match(layout,/variable:'--font-be-vietnam',preload:true/);
+ assert.match(home,/preload\('\/brand\/landscape\.svg',\{as:'image',fetchPriority:'high'\}\)/);
+ assert.doesNotMatch(chart,/import ChartGrid from/);
+ assert.match(chart,/chart3-preview-placeholder/);
+ assert.match(css,/@media\(max-width:1023px\)\{\.chart3-preview\{content-visibility:auto/);
+});

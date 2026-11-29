@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import {preload} from 'react-dom';
 import { ButtonLink, Container, Eyebrow, Icon } from '@/components/ui';
 import type {IconName} from '@/components/Icon';
 import BrandMark,{Ornament} from '@/components/ui/BrandMark';
@@ -35,6 +36,8 @@ const tools=[
  {href:'/library',title:'Thư viện cổ thư',desc:'Trích đoạn, kèm nguồn bản'},
 ];
 export default function HomePage(){
+ // Discover the hero CSS background before its stylesheet is fully parsed.
+ preload('/brand/landscape.svg',{as:'image',fetchPriority:'high'});
  const person=FAMOUS_PERSONS.find(p=>p.id==='phan-boi-chau');
  if(!person)throw new Error('Missing existing historical sample');
  const sample=generateChart({year:person.year,month:person.month,day:person.day,hour:person.hour,gender:person.gender,name:person.name});

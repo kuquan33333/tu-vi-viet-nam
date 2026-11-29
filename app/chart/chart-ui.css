@@ -125,3 +125,7 @@
 .chart3-birth-form input[type=time]::-webkit-datetime-edit-fields-wrapper{min-width:0}
 .chart3-birth-form input[type=time]::-webkit-date-and-time-value{max-width:100%}
 @media(max-width:639px){.chart3-birth-form .birth-date-grid .birth-select-control select{padding-inline-start:6px!important;padding-inline-end:22px!important}.chart3-birth-form .birth-date-grid .birth-select-arrow{inset-inline-end:4px}}
+
+/* Defer the non-interactive empty preview on narrow first viewports. */
+@media(max-width:1023px){.chart3-preview{content-visibility:auto;contain-intrinsic-size:auto 480px}}
+.chart3-preview-placeholder{width:100%;max-width:300px;aspect-ratio:1;margin:0 auto;border:3px double var(--line);border-radius:6px;background-color:var(--card);background-image:linear-gradient(to right,transparent calc(25% - .5px),var(--line) 25%,transparent calc(25% + .5px),transparent calc(50% - .5px),var(--line) 50%,transparent calc(50% + .5px),transparent calc(75% - .5px),var(--line) 75%,transparent calc(75% + .5px)),linear-gradient(to bottom,transparent calc(25% - .5px),var(--line) 25%,transparent calc(25% + .5px),transparent calc(50% - .5px),var(--line) 50%,transparent calc(50% + .5px),transparent calc(75% - .5px),var(--line) 75%,transparent calc(75% + .5px))}
