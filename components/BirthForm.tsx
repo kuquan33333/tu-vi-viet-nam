@@ -9,8 +9,6 @@ import { useTheme } from '@/components/ThemeProvider';
 import { PROVINCES } from '@/lib/ziwei/cities';
 import type {BirthRegion,BirthLocation} from '@/lib/ziwei/legacy-birthplaces';
 import { formToBirthInfo, birthFormProblem, solarPreview } from '@/lib/ziwei/share';
-import { candidateLunarToSolar as lunarToSolarVN, candidateSolarToLunar as solarToLunarVN } from '@/lib/ziwei/vn-calendar-candidate';
-import { getHistoricalTzPeriod, resolveHistoricalCivilTime } from '@/lib/ziwei/dst-vn';
 
 export interface BirthFormState {
   name: string;
@@ -93,6 +91,11 @@ export default function BirthForm({ onSubmit, onUnknownTime, loading, initialDat
   const [locationQuery,setLocationQuery]=useState('');
   type LegacyBirthplacesModule=typeof import('@/lib/ziwei/legacy-birthplaces');
   const [legacyPlaces,setLegacyPlaces]=useState<LegacyBirthplacesModule|null>(null);
+  type CandidateCalendarModule=typeof import('@/lib/ziwei/vn-calendar-candidate');
+  let candidateCalendarPromise:Promise<CandidateCalendarModule>|null=null;
+  const loadCandidateCalendar=()=>candidateCalendarPromise??=(import('@/lib/ziwei/vn-calendar-candidate'));
+  type HistoricalTimeModule=typeof import('@/lib/ziwei/dst-vn');
+  const [historicalTimeModule,setHistoricalTimeModule]=useState<HistoricalTimeModule|null>(null);
   useEffect(()=>{
     if(legacyPlaces||((!form.province||form.province==='Nước ngoài')&&!locationQuery.trim()))return;
     let active=true;
@@ -125,19 +128,26 @@ export default function BirthForm({ onSubmit, onUnknownTime, loading, initialDat
   const d = parseInt(form.day, 10) || 0;
   const regionMissing=form.province==='Tỉnh Quảng Trị'&&Boolean(form.city)&&y>=1900&&y<=1975&&region===undefined;
 
+  const needsHistoricalTime=Boolean(!regionMissing&&form.province&&form.province!=='Nước ngoài'&&form.city&&y>=1900&&m&&d);
+  useEffect(()=>{
+    if(!needsHistoricalTime||historicalTimeModule)return;
+    let active=true;
+    void import('@/lib/ziwei/dst-vn').then(module=>{if(active)setHistoricalTimeModule(module);});
+    return()=>{active=false;};
+  },[needsHistoricalTime,historicalTimeModule]);
   const historicalTz = useMemo(() => {
-    if (regionMissing||form.province==='Nước ngoài'||!form.province||!form.city||!m||!d) return null;
-    return getHistoricalTzPeriod(y, m, d, isSouth);
-  }, [y, m, d, isSouth,form.province,form.city,regionMissing]);
+    if (!historicalTimeModule||regionMissing||form.province==='Nước ngoài'||!form.province||!form.city||!m||!d) return null;
+    return historicalTimeModule.getHistoricalTzPeriod(y, m, d, isSouth);
+  }, [historicalTimeModule,y, m, d, isSouth,form.province,form.city,regionMissing]);
 
-  // Keep the original local civil clock and its date. Apply the historical UTC offset once in solarPreview.
-  const civil = !regionMissing && form.province && form.province!=='Nước ngoài' && form.city && y>=1900 && m && d && !form.unknownTime && form.clockHour!=='' && form.clockMinute!=='' ? resolveHistoricalCivilTime(y,m,d,Number(form.clockHour),Number(form.clockMinute),Number(form.clockSecond||0),isSouth) : null;
+  // Keep the original local civil clock and its date. Load historical timezone rules only after birthplace/date are complete.
+  const civil = historicalTimeModule&&!regionMissing&&form.province&&form.province!=='Nước ngoài'&&form.city&&y>=1900&&m&&d&&!form.unknownTime&&form.clockHour!==''&&form.clockMinute!=='' ? historicalTimeModule.resolveHistoricalCivilTime(y,m,d,Number(form.clockHour),Number(form.clockMinute),Number(form.clockSecond||0),isSouth) : null;
   const [chosenOffset,setChosenOffset]=useState<number|undefined>(undefined);
   const civilKey=[form.province,form.city,y,m,d,form.clockHour,form.clockMinute,form.clockSecond].join('|');
   const [chosenKey,setChosenKey]=useState('');
   const chosen=chosenKey===civilKey?chosenOffset:undefined;
   const actualOffset=civil?.offsets.length===1?civil.offsets[0]:civil?.offsets.includes(chosen??NaN)?chosen:undefined;
-  const civilTimeIssue=regionMissing?'Cần xác định phía Bắc hoặc Nam sông Bến Hải theo nơi sinh lịch sử; không tự chọn múi giờ.':civil?.offsets.length===0?'Giờ địa phương này không tồn tại do đổi múi giờ. Hãy kiểm tra lại giờ sinh.':civil&&actualOffset===undefined?'Giờ địa phương này lặp lại khi đổi múi giờ; cần chọn múi giờ ghi nhận.':civil?.uncertain?'Mốc chuyển giờ tháng 10/1954 tại miền Bắc chưa có ngày chính xác; chưa thể lập lá số chắc chắn với quy đổi tự động.':'';
+  const civilTimeIssue=needsHistoricalTime&&!historicalTimeModule?'Đang kiểm tra múi giờ lịch sử theo nơi sinh…':regionMissing?'Cần xác định phía Bắc hoặc Nam sông Bến Hải theo nơi sinh lịch sử; không tự chọn múi giờ.':civil?.offsets.length===0?'Giờ địa phương này không tồn tại do đổi múi giờ. Hãy kiểm tra lại giờ sinh.':civil&&actualOffset===undefined?'Giờ địa phương này lặp lại khi đổi múi giờ; cần chọn múi giờ ghi nhận.':civil?.uncertain?'Mốc chuyển giờ tháng 10/1954 tại miền Bắc chưa có ngày chính xác; chưa thể lập lá số chắc chắn với quy đổi tự động.':'';
   const effectiveForm = {...form,utcOffsetMinutes:form.province==='Nước ngoài'?form.utcOffsetMinutes:actualOffset??historicalTz?.actualOffsetMinutes??420,civilTimeIssue};
   const preview = !civilTimeIssue && Number.isFinite(form.longitude) && !form.unknownTime && form.clockHour!=='' && form.clockMinute!=='' && form.year && form.month && form.day && form.province && form.city ? solarPreview(effectiveForm) : null;
   const branch=preview?.branch;
@@ -148,10 +158,11 @@ export default function BirthForm({ onSubmit, onUnknownTime, loading, initialDat
     onFormSave?.({...effectiveForm,calendarType,isLeapMonth});
   }, [form,calendarType,isLeapMonth,onFormSave,effectiveForm.utcOffsetMinutes,civilTimeIssue]);
   // ─── Đồng bộ tab Âm lịch ↔ Dương lịch ──────────────────────────
-  const handleSwitchToLunar = () => {
+  const handleSwitchToLunar = async () => {
     setCalendarType('lunar');
     if (y && m && d && isValidDate(y, m, d)) {
-      const lunar = solarToLunarVN(y, m, d);
+      const {candidateSolarToLunar}=await loadCandidateCalendar();
+      const lunar = candidateSolarToLunar(y, m, d);
       if (lunar) {
         setLunarYear(String(lunar.lunarYear));
         setLunarMonth(String(lunar.lunarMonth));
@@ -165,7 +176,7 @@ export default function BirthForm({ onSubmit, onUnknownTime, loading, initialDat
     setCalendarType('solar');
   };
 
-  const handleLunarDateChange = (newLy: string, newLm: string, newLd: string, newLeap: boolean) => {
+  const handleLunarDateChange = async (newLy: string, newLm: string, newLd: string, newLeap: boolean) => {
     setLunarYear(newLy);
     setLunarMonth(newLm);
     setLunarDay(newLd);
@@ -177,7 +188,8 @@ export default function BirthForm({ onSubmit, onUnknownTime, loading, initialDat
 
     if (lyNum && lmNum && ldNum) {
       try {
-        const solar = lunarToSolarVN(lyNum, lmNum, ldNum, newLeap);
+        const {candidateLunarToSolar}=await loadCandidateCalendar();
+        const solar = candidateLunarToSolar(lyNum, lmNum, ldNum, newLeap);
         if (solar) {
           setForm(prev => ({
             ...prev,

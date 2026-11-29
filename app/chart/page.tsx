@@ -1,12 +1,13 @@
 'use client';
 import {useEffect,useState,useRef} from 'react';
 import Link from 'next/link';
-import BirthForm,{type BirthFormState} from '@/components/BirthForm';
+import type {BirthFormState} from '@/components/BirthForm';
 import dynamic from 'next/dynamic';
 import Icon from '@/components/Icon';
 import ChartGrid from '@/components/ui/ChartGrid';
 import {starLabel} from '@/components/ui/star-labels';
 import './chart-ui.css';
+const BirthForm=dynamic(()=>import('@/components/BirthForm'),{loading:()=> <p role="status">Đang tải biểu mẫu ngày giờ sinh…</p>});
 const ShareCard=dynamic(()=>import('@/components/ShareCardCanvas'));
 const ChartBoard=dynamic(()=>import('@/components/ChartBoard'),{loading:()=> <p role="status">Đang tải bàn lá số…</p>});
 import type {TimeView} from '@/components/TimeNav';

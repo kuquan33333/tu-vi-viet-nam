@@ -1,8 +1,9 @@
 'use client';
 import {usePathname} from 'next/navigation';
 import type {ReactNode} from 'react';
-import Header from './ui/Header';
-import BottomTabBar from './ui/BottomTabBar';
+import dynamic from 'next/dynamic';
+const Header=dynamic(()=>import('./ui/Header'));
+const BottomTabBar=dynamic(()=>import('./ui/BottomTabBar'));
 import Breadcrumb from './Breadcrumb';
 
 const crumbLabels:Record<string,string>={

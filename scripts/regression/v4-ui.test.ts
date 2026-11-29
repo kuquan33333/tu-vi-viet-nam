@@ -21,7 +21,8 @@ test('NT-00.2: chart defers historical birthplace datasets until location intera
  assert.match(form,/import type \{BirthRegion,BirthLocation\} from '@\/lib\/ziwei\/legacy-birthplaces'/);
  assert.match(form,/import\('@\/lib\/ziwei\/legacy-birthplaces'\)/);
  assert.match(form,/legacyPlaces\?\.birthLocationsForProvince/);
- assert.match(form,/legacyPlaces\?\.searchBirthplaces/);
+ assert.match(form,/legacyPlaces\.searchBirthplaces/);
+ assert.match(form,/legacyPlaces&&locationQuery\.trim\(\)/);
  assert.doesNotMatch(form,/import \{[^}]*birthLocationsForProvince[^}]*\} from '@\/lib\/ziwei\/legacy-birthplaces'/);
  assert.doesNotMatch(form,/import \{[^}]*searchBirthplaces[^}]*\} from '@\/lib\/ziwei\/legacy-birthplaces'/);
 });
