@@ -13,3 +13,9 @@
 /ho-so
   ! Cache-Control
   Cache-Control: no-store
+
+/nhan-tuong
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+  ! Cache-Control
+  Cache-Control: no-store
