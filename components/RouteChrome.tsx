@@ -7,7 +7,7 @@ const BottomTabBar=dynamic(()=>import('./ui/BottomTabBar'));
 import Breadcrumb from './Breadcrumb';
 
 const crumbLabels:Record<string,string>={
- '/chart':'Lập lá số','/lich-van-nien':'Lịch Vạn Niên','/thien-ky':'Thiên Kỷ','/dia-ky':'Địa Kỷ','/nhan-ky':'Nhân Kỷ','/hop-ban':'Hợp bàn','/ho-so':'Hồ sơ','/cong-cu':'Công cụ','/knowledge':'Kho kiến thức','/preview':'Xem trước'
+ '/chart':'Lập lá số','/lich-van-nien':'Lịch Vạn Niên','/thien-ky':'Thiên Kỷ','/dia-ky':'Địa Kỷ','/nhan-ky':'Nhân Kỷ','/hop-ban':'Hợp bàn','/ho-so':'Hồ sơ','/cong-cu':'Công cụ','/knowledge':'Kho kiến thức','/nhan-tuong':'Nhân Tướng Học','/preview':'Xem trước'
 };
 
 export default function RouteChrome({children,footer}:{children:ReactNode;footer:ReactNode}){
