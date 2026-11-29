@@ -128,4 +128,6 @@
 
 /* Defer the non-interactive empty preview on narrow first viewports. */
 @media(max-width:1023px){.chart3-preview{content-visibility:auto;contain-intrinsic-size:auto 480px}}
+/* Time and birthplace controls sit below the first viewport on narrow screens. Defer offscreen layout without removing native controls or their semantics. */
+@media(max-width:1023px){.chart3-birth-form .birth-form-time{content-visibility:auto;contain-intrinsic-size:auto 420px}.chart3-birth-form .birth-form-location{content-visibility:auto;contain-intrinsic-size:auto 520px}}
 .chart3-preview-placeholder{width:100%;max-width:300px;aspect-ratio:1;margin:0 auto;border:3px double var(--line);border-radius:6px;background-color:var(--card);background-image:linear-gradient(to right,transparent calc(25% - .5px),var(--line) 25%,transparent calc(25% + .5px),transparent calc(50% - .5px),var(--line) 50%,transparent calc(50% + .5px),transparent calc(75% - .5px),var(--line) 75%,transparent calc(75% + .5px)),linear-gradient(to bottom,transparent calc(25% - .5px),var(--line) 25%,transparent calc(25% + .5px),transparent calc(50% - .5px),var(--line) 50%,transparent calc(50% + .5px),transparent calc(75% - .5px),var(--line) 75%,transparent calc(75% + .5px))}

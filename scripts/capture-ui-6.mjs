@@ -79,7 +79,7 @@ try{
      assert.equal(await page.locator('.home-chart .home-palace-name,.home-chart .ui-chart-cell strong').count(),12);
      assert.match(await page.locator('.brand-date').getAttribute('data-date'),/^\d{4}-\d{2}-\d{2}$/);
      await page.locator('.hero-art img').evaluate(async img=>{await img.decode();if(!img.naturalWidth)throw Error('missing study artwork')});
-     if(width>=1100){const toggle=page.locator('.brand-tools-toggle');await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.equal(await page.locator('#desktop-tools-menu a').count(),6);await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');await page.evaluate(()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur()});}
+     if(width>=1100){const toggle=page.locator('.brand-tools-toggle');await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.deepEqual((await page.locator('#desktop-tools-menu a').allTextContents()).map(label=>label.trim()),['Tất cả công cụ','Thiên Kỷ','Địa Kỷ','Nhân Kỷ','Kho kiến thức','Nhân Tướng Học','Hồ sơ'],'desktop tools menu must expose its seven intended destinations');await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');await page.evaluate(()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur()});}
     }
    }
    if(mode!=='all'&&width<1100&&route==='/'){

@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import {preload} from 'react-dom';
 import { ButtonLink, Container, Eyebrow, Icon } from '@/components/ui';
 import type {IconName} from '@/components/Icon';
 import BrandMark,{Ornament} from '@/components/ui/BrandMark';
@@ -36,8 +35,6 @@ const tools=[
  {href:'/library',title:'Thư viện cổ thư',desc:'Trích đoạn, kèm nguồn bản'},
 ];
 export default function HomePage(){
- // Discover the hero CSS background before its stylesheet is fully parsed.
- preload('/brand/landscape.svg',{as:'image',fetchPriority:'high'});
  const person=FAMOUS_PERSONS.find(p=>p.id==='phan-boi-chau');
  if(!person)throw new Error('Missing existing historical sample');
  const sample=generateChart({year:person.year,month:person.month,day:person.day,hour:person.hour,gender:person.gender,name:person.name});
@@ -45,6 +42,8 @@ export default function HomePage(){
  const today=vietnamToday();
  const calendarData=Object.fromEntries([today.year-1,today.year].filter(y=>y>=1900&&y<=2050).map(y=>[y,buildCalendarYear(y)]));
  return <main className="home2 home-brand">
+  <link rel="preload" as="image" href="/brand/paper-pc.svg" media="(max-width: 1099px)" fetchPriority="high"/>
+  <link rel="preload" as="image" href="/brand/landscape.svg" media="(min-width: 1100px)" fetchPriority="high"/>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(websiteSchema()).replace(/</g,'\\u003c')}}/>
   <section className="home2-hero" aria-labelledby="home2-title">
    <picture className="hero-blossom-picture"><source srcSet="/brand/blossom-pc.svg" type="image/svg+xml"/><Image unoptimized src="/brand/blossom.webp" alt="" width={100} height={61} className="hero-blossom" loading="lazy"/></picture>

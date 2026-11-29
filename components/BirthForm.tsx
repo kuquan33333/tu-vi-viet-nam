@@ -465,14 +465,14 @@ export default function BirthForm({ onSubmit, onUnknownTime, loading, initialDat
       </div>
 
       {/* ── Thời gian sinh (Giờ : Phút : Giây) ── */}
-      <div style={{ marginBottom: '16px' }}>
+      <div className={chartLayout?'birth-form-deferred birth-form-time':undefined} style={{ marginBottom: '16px' }}>
         <label style={{ display: 'block', fontSize: '11px', color: labelClr, marginBottom: '6px', letterSpacing: '0.05em' }}>
           Giờ sinh * (theo đồng hồ dân dụng)
         </label>
         <div style={{ borderRadius: '14px', padding: '12px', background: panelBg, border: `1px solid ${panelBorder}`, opacity: 1, transition: 'opacity 0.2s' }}>
           <BirthClockInput hour={form.clockHour} minute={form.clockMinute} disabled={form.unknownTime} onChange={(h,m)=>setForm({...form,clockHour:h,clockMinute:m})} style={inputStyle} invalid={Boolean(submitAttempted&&clockError)} describedBy={submitAttempted&&clockError?errorId+'-clock':undefined}/>
           {fieldMessage(clockError,'clock')}
-          <details style={{marginTop:8}} open={chartLayout||undefined}><summary>Tùy chọn nâng cao</summary>
+          <details style={{marginTop:8}}><summary>Tùy chọn nâng cao</summary>
           <label>Giây sinh<input type="number" min={0} max={59} disabled={form.unknownTime} value={form.clockSecond||'0'} onChange={e=>setForm({...form,clockSecond:e.target.value})} style={inputStyle}/></label>
           <label style={{display:'block',marginTop:6}}><input type="checkbox" checked={form.trueSolar!==false} onChange={e=>setForm({...form,trueSolar:e.target.checked})}/> Dùng Chân Thái Dương Thời</label>
           <p>Hiệu chỉnh theo kinh độ, múi giờ tại nơi sinh và phương trình thời gian (EoT); tắt để dùng nguyên giờ đồng hồ địa phương, không hiệu chỉnh lịch sử.</p>
@@ -508,7 +508,7 @@ export default function BirthForm({ onSubmit, onUnknownTime, loading, initialDat
       </div>
 
       {/* ── Nơi sinh (Địa giới hành chính 34 tỉnh/thành NQ 202/2025/QH15) ── */}
-      <div style={{ marginBottom: '16px' }}>
+      <div className={chartLayout?'birth-form-deferred birth-form-location':undefined} style={{ marginBottom: '16px' }}>
         <label style={{ display: 'block', fontSize: '11px', color: labelClr, marginBottom: '6px', letterSpacing: '0.05em' }}>
           Nơi sinh *
         </label>
