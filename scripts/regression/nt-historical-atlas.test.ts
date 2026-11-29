@@ -4,7 +4,7 @@ import { FACE_ATLAS_SOURCES } from '../../lib/face-atlas/sources';
 import { FACE_ATLAS_GLOSSARY } from '../../lib/face-atlas/glossary';
 import { FACE_ATLAS_ARTICLES } from '../../lib/face-atlas/articles';
 
-test('NT-01: source register, 50 glossary terms and 20 source-linked articles are complete', () => {
+test('NT-01: source register, 50 glossary terms and at least 20 source-linked articles are complete', () => {
   const sourceIds = new Set(FACE_ATLAS_SOURCES.map((source) => source.id));
   assert.equal(sourceIds.size, FACE_ATLAS_SOURCES.length, 'source IDs must be unique');
   assert.ok(sourceIds.has('qjtc-631'));
@@ -21,8 +21,9 @@ test('NT-01: source register, 50 glossary terms and 20 source-linked articles ar
     assert.ok(entry.scopeNote.includes('không phải'));
   }
 
-  assert.equal(FACE_ATLAS_ARTICLES.length, 20);
-  assert.equal(new Set(FACE_ATLAS_ARTICLES.map((article) => article.id)).size, 20);
+  // NT-MASTER-PLAN.md NT-01: Deliver at least 20 original Vietnamese articles.
+  assert.ok(FACE_ATLAS_ARTICLES.length >= 20);
+  assert.equal(new Set(FACE_ATLAS_ARTICLES.map((article) => article.id)).size, FACE_ATLAS_ARTICLES.length);
   for (const article of FACE_ATLAS_ARTICLES) {
     assert.ok(article.title.trim());
     assert.ok(article.body.length > 80);

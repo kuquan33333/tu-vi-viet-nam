@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {PROVINCE_INDEX} from '../../lib/ziwei/province-index';
+import {PROVINCES} from '../../lib/ziwei/cities';
 const read=(path:string)=>readFileSync(path,'utf8');
 test('NT-00.2: first-render BirthForm excludes the full city catalog and share URL module',()=>{
  const form=read('components/BirthForm.tsx');
@@ -10,8 +12,8 @@ test('NT-00.2: first-render BirthForm excludes the full city catalog and share U
  assert.doesNotMatch(form,/from ['"]@\/lib\/ziwei\/cities['"]/);
  assert.match(form,/legacyPlaces\?\.birthLocationsForProvince/);
  assert.match(form,/legacyPlaces&&locationQuery\.trim\(\)/);
- const provinces=read('lib/ziwei/province-index.ts');
- assert.equal((provinces.match(/isSouthOf17thParallel:/g)||[]).length,34);
+ assert.equal(PROVINCE_INDEX.length,34);
+ assert.deepEqual(PROVINCE_INDEX,PROVINCES.map(({name,isSouthOf17thParallel})=>({name,isSouthOf17thParallel})));
 });
 test('NT-00.2: light birth form helpers retain the established true-solar and late-Zi rules',()=>{
  const helpers=read('lib/ziwei/birth-form-utils.ts');

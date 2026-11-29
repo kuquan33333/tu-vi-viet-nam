@@ -2,7 +2,7 @@
  * BirthForm → BirthInfo 转换一致性回归
  *
  * 背景：`BirthFormState → BirthInfo` 的转换在本仓库里必须只有一处实现——
- * `lib/ziwei/share.ts` 的 `formToBirthInfo()`，它负责「晚子时换日」：
+ * `lib/ziwei/birth-form-utils.ts` 的 `formToBirthInfo()` (re-exported by share.ts)，它负责「晚子时换日」：
  * 23:00–23:59 出生按**次日**排盘。这条规则是三处规格共同确定的：
  *   · `lib/ziwei/types.ts` 声明 `BirthInfo.year` 是「已经过子时换日修正后的排盘日」；
  *   · `README.md` 时辰对照表下一行：「23:00–23:59 出生（晚子时）按次日排盘、时辰取 0」；
@@ -25,16 +25,20 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { formToBirthInfo } from '../../lib/ziwei/share';
+import { formToBirthInfo as sharedImplementation } from '../../lib/ziwei/birth-form-utils';
 import type { BirthFormState } from '../../components/BirthForm';
 
 const src = readFileSync(new URL('../../components/BirthForm.tsx', import.meta.url), 'utf8');
 
-// ── 1) 转换只有一处实现：BirthForm 必须复用 share.ts ──────────────
+// ── 1) 转换只有一处实现：BirthForm must reuse the shared implementation ──────────────
 assert.match(
   src,
-  /import\s*\{[^}]*\bformToBirthInfo\b[^}]*\}\s*from\s*'@\/lib\/ziwei\/share'/,
-  'BirthForm 必须从 @/lib/ziwei/share 引入 formToBirthInfo，不能自己拼 BirthInfo',
+  /import\s*\{[^}]*\bformToBirthInfo\b[^}]*\}\s*from\s*'@\/lib\/ziwei\/birth-form-utils'/,
+  'BirthForm must import the canonical conversion, not construct BirthInfo independently',
 );
+
+assert.equal(formToBirthInfo, sharedImplementation, 'share and BirthForm must use the identical conversion function');
+assert.match(src, /onSubmit\(formToBirthInfo\(effectiveForm\)\)/);
 
 assert.equal(
   /onSubmit\(\s*\{/.test(src),
