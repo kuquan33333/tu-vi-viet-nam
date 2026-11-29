@@ -136,3 +136,7 @@ The MediaPipe Tasks privacy notice reports performance/utilization metrics to Go
 
 ## NT-02 alternative model topology note — 2026-11-29
 The local runtime candidate uses 468-point FaceMesh, not the official MediaPipe Tasks 478-point/52-blendshape contract. Preserve the privacy gate, document the exact 468-point topology and validate all landmark indices before NT-05. Do not claim blendshape output or MediaPipe Tasks equivalence.
+
+
+### NT-01 article inventory clarification (2026-11-29)
+The existing minimum of 20 original source-linked Vietnamese articles is unchanged. The current inventory has 21 records; regression must enforce >=20 and unique IDs across the entire inventory, not exact equality to 20. All existing source, editorial and concept-coverage requirements remain in force.
