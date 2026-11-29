@@ -6,9 +6,9 @@ import { useState, useMemo, useEffect, useId } from 'react';
 import type { BirthInfo } from '@/lib/ziwei/types';
 import { SHICHEN, BRANCHES } from '@/lib/ziwei/constants';
 import { useTheme } from '@/components/ThemeProvider';
-import { PROVINCES } from '@/lib/ziwei/cities';
+import { PROVINCE_INDEX } from '@/lib/ziwei/province-index';
 import type {BirthRegion,BirthLocation} from '@/lib/ziwei/legacy-birthplaces';
-import { formToBirthInfo, birthFormProblem, solarPreview } from '@/lib/ziwei/share';
+import { formToBirthInfo, birthFormProblem, solarPreview } from '@/lib/ziwei/birth-form-utils';
 
 export interface BirthFormState {
   name: string;
@@ -110,10 +110,10 @@ export default function BirthForm({ onSubmit, onUnknownTime, loading, initialDat
 
 
   const currentProvince = useMemo(() => {
-    return PROVINCES.find(p => p.name === form.province);
+    return PROVINCE_INDEX.find(p => p.name === form.province);
   }, [form.province]);
 
-  const cityList = useMemo<BirthLocation[]>(() => form.province==='Nước ngoài'?[]:legacyPlaces?.birthLocationsForProvince(form.province)??(currentProvince?.cities??[]) as BirthLocation[],[form.province,currentProvince,legacyPlaces]);
+  const cityList = useMemo<BirthLocation[]>(() => form.province==='Nước ngoài'?[]:legacyPlaces?.birthLocationsForProvince(form.province)??[],[form.province,legacyPlaces]);
 
   const currentCityData = useMemo(() => {
     return cityList.find(c => c.name === form.city);
@@ -249,8 +249,7 @@ export default function BirthForm({ onSubmit, onUnknownTime, loading, initialDat
   };
 
   const handleCity = (cityName: string) => {
-    const prov = PROVINCES.find(p => p.name === form.province);
-    const cityData = prov?.cities.find(c => c.name === cityName);
+    const cityData = cityList.find(c => c.name === cityName);
     setForm({ ...form, city: cityName, longitude: cityData?.longitude ?? NaN,longitudeReferenceId:undefined,historicalRegion:undefined });
   };
 
@@ -527,7 +526,7 @@ export default function BirthForm({ onSubmit, onUnknownTime, loading, initialDat
           >
             <option value="">Chọn Tỉnh / Thành phố</option>
             <option value="Nước ngoài">Nước ngoài</option>
-            {PROVINCES.map(p => (
+            {PROVINCE_INDEX.map(p => (
               <option key={p.name} value={p.name}>{p.name}</option>
             ))}
           </BirthSelect>}
