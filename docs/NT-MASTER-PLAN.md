@@ -128,3 +128,7 @@
 - Each stream must commit and push its own completed batch to `feature/nhan-tuong-ai`, rebasing its tree on the latest branch head. No production deployment, merge, PR or Actions dispatch is authorized.
 - NT-02 remains blocked from enabling a runtime until package/model licensing, model hashes, asset sizes and zero-external-request behavior are verified. Do not ship a mocked inference path.
 - NT-03 intake work must remain explicit opt-in, local-only, adult self-use, with no microphone, no image persistence and no automatic camera activation.
+
+
+## NT-02 runtime choice record — 2026-11-29
+The MediaPipe Tasks privacy notice reports performance/utilization metrics to Google. The no-third-party-runtime-request requirement remains unchanged. Evaluate an alternative local FaceMesh implementation only after its exact SDK, model weights, upstream licenses, integrity hashes, asset sizes and browser network behavior are verified. Do not weaken privacy policy to accommodate a runtime.
