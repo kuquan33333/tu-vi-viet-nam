@@ -121,3 +121,10 @@
 - Muse tests the exact full SHA in a disposable detached worktree; report commands, exit codes, logs, screenshots and artifacts in TXT.
 - Muse is read-only: no product edits, commits, pushes, PRs, merges, workflow dispatches or deployment.
 - Never hide baseline failures, delete tests, lower thresholds or advance past a failed required gate without fixing it or obtaining explicit owner approval for a documented independent blocker.
+
+
+## Owner authorization — parallel NT workstreams — 2026-11-29
+- Owner explicitly authorizes independent implementation streams NT-01, NT-02 and NT-03 while NT-00.2 Lighthouse remediation continues. This authorization supersedes the earlier coordinator note that NT-00.2 must be the only active workstream; it does not waive, close or reduce any NT-00.2 gate.
+- Each stream must commit and push its own completed batch to `feature/nhan-tuong-ai`, rebasing its tree on the latest branch head. No production deployment, merge, PR or Actions dispatch is authorized.
+- NT-02 remains blocked from enabling a runtime until package/model licensing, model hashes, asset sizes and zero-external-request behavior are verified. Do not ship a mocked inference path.
+- NT-03 intake work must remain explicit opt-in, local-only, adult self-use, with no microphone, no image persistence and no automatic camera activation.

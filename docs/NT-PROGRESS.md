@@ -112,3 +112,17 @@ Send the complete TXT plus the emitted `NT-ARTIFACTS-*.tar.gz`, `NT-EDGE-HEADERS
 - Regression runner discrepancy: the uploaded report's actual command at its regression section is a serial `tsx ... && tsx ...` chain, and the checked-in `package.json` at the tested SHA also uses that serial chain. This does not substantiate the earlier statement that the 34-file / 3-worker runner was used. Restore `npm test` to the bounded three-worker runner, preserve all 34 explicit file arguments, and add a regression assertion for this contract. The next QA report must show the actual `node scripts/run-regression-tests.mjs` invocation and all 34 child results.
 - This is an optimization candidate batch, not a measured Lighthouse pass. Keep all three Chart measurements serialized, keep the Home/Chart/Calendar and SEO gates unchanged, and rerun the complete Node 22 extended QA on the exact pushed SHA before any NT-00.2 closure.
 - No deployment, production mutation, merge, threshold relaxation, or NT-00.3/NT-01 work.
+
+
+## Owner authorization — parallel NT workstreams — 2026-11-29
+- Owner explicitly authorizes independent implementation streams NT-01, NT-02 and NT-03 while NT-00.2 Lighthouse remediation continues. This authorization supersedes the earlier coordinator note that NT-00.2 must be the only active workstream; it does not waive, close or reduce any NT-00.2 gate.
+- Each stream must commit and push its own completed batch to `feature/nhan-tuong-ai`, rebasing its tree on the latest branch head. No production deployment, merge, PR or Actions dispatch is authorized.
+- NT-02 remains blocked from enabling a runtime until package/model licensing, model hashes, asset sizes and zero-external-request behavior are verified. Do not ship a mocked inference path.
+- NT-03 intake work must remain explicit opt-in, local-only, adult self-use, with no microphone, no image persistence and no automatic camera activation.
+
+## NT-01.1–01.5 — first source-grounded data batch — 2026-11-29
+- Added a typed source register for the two cited sections of 欽定古今圖書集成 and two modern scholarly works. Historical material is linked, not copied; attribution of 神相全編 remains explicitly composite/uncertain.
+- Added 50 original Vietnamese glossary records and 20 original educational article records, including 12 separate face-palace entries. All records carry source IDs and editorial boundaries.
+- Entries whose exact facial boundaries are not established by the inspected catalogue are marked cross-reference-needed; no coordinates are invented. The twelve face-palace labels remain explicitly distinct from Zi Wei's twelve houses.
+- Added regression coverage for counts, unique IDs, source references, all twelve palace articles and separation from Zi Wei. Full test/typecheck/build have not yet been run on this API-authored commit; Muse must verify exact SHA.
+- NT-01 is IN PROGRESS, not accepted. Full-text/page-image review is still required for exact map boundaries, and article depth/editing remains open.

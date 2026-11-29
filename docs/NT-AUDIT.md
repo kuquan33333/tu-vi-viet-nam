@@ -120,3 +120,17 @@
 - Regression runner discrepancy: the uploaded report's actual command at its regression section is a serial `tsx ... && tsx ...` chain, and the checked-in `package.json` at the tested SHA also uses that serial chain. This does not substantiate the earlier statement that the 34-file / 3-worker runner was used. Restore `npm test` to the bounded three-worker runner, preserve all 34 explicit file arguments, and add a regression assertion for this contract. The next QA report must show the actual `node scripts/run-regression-tests.mjs` invocation and all 34 child results.
 - This is an optimization candidate batch, not a measured Lighthouse pass. Keep all three Chart measurements serialized, keep the Home/Chart/Calendar and SEO gates unchanged, and rerun the complete Node 22 extended QA on the exact pushed SHA before any NT-00.2 closure.
 - No deployment, production mutation, merge, threshold relaxation, or NT-00.3/NT-01 work.
+
+
+## Owner authorization — parallel NT workstreams — 2026-11-29
+- Owner explicitly authorizes independent implementation streams NT-01, NT-02 and NT-03 while NT-00.2 Lighthouse remediation continues. This authorization supersedes the earlier coordinator note that NT-00.2 must be the only active workstream; it does not waive, close or reduce any NT-00.2 gate.
+- Each stream must commit and push its own completed batch to `feature/nhan-tuong-ai`, rebasing its tree on the latest branch head. No production deployment, merge, PR or Actions dispatch is authorized.
+- NT-02 remains blocked from enabling a runtime until package/model licensing, model hashes, asset sizes and zero-external-request behavior are verified. Do not ship a mocked inference path.
+- NT-03 intake work must remain explicit opt-in, local-only, adult self-use, with no microphone, no image persistence and no automatic camera activation.
+
+## NT-01 source-grounded data batch — 2026-11-29
+- Primary catalogue source: 欽定古今圖書集成, Art section, volume 631; its contents list thirteen face positions, a twelve-palace/five-organ diagram and decision text, face three divisions, and four/eight study halls. Volume 632 lists five officials, five mountains, four rivers, six palaces and three courts. Source URLs and exact catalogue locators are in `lib/face-atlas/sources.ts`.
+- Editorial status: catalogue headings are evidence that the topics occur in the compilation, not sufficient evidence for precise anatomical boundaries. All unverified region boundaries are marked rather than inferred. `神相全編` is not attributed to a single uncontested author/date.
+- Modern context: Madan & Park (2024) and Keles, Lin & Adolphs (2021) are linked as scholarly context for validity, generalization and bias limits. No copyrighted modern text is reproduced.
+- Data batch: 50 glossary entries, 20 articles (12 distinct face-palace articles), unique stable IDs, source references, variation notes and non-predictive scope. Regression added at `scripts/regression/nt-historical-atlas.test.ts`.
+- This batch is not NT-01 acceptance. Exact palace regions and Lục Phủ details remain cross-reference-needed; full source page/image inspection and editorial review remain mandatory.
