@@ -40,7 +40,7 @@ test('NT-00.2: chart Lighthouse performance gate requires three independent pass
 test('NT-00.2: retain bounded regression concurrency and defer non-interactive Chart helpers',()=>{
  const pkg=JSON.parse(read('package.json'));
  const tests=[...pkg.scripts.test.matchAll(/scripts\/regression\/[a-z0-9-]+\.test\.ts/g)];
- assert.equal(tests.length,37,'all regression files remain in npm test');
+ assert.equal(tests.length,38,'all regression files remain in npm test');
  assert.match(pkg.scripts.test,/node scripts\/run-regression-tests\.mjs/);
  assert.match(read('scripts/run-regression-tests.mjs'),/const concurrency=3/);
  const chart=read('app/chart/page.tsx');
