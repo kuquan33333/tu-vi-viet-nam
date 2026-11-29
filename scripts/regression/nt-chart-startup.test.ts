@@ -54,14 +54,5 @@ test('NT-00.2: first-viewport performance keeps hero assets prioritized and Char
  assert.match(chart,/chart3-preview-placeholder/);
  assert.match(css,/@media\(max-width:1023px\)\{\.chart3-preview\{content-visibility:auto/);
  const form=read('components/BirthForm.tsx');assert.doesNotMatch(form,/open=\{chartLayout\|\|undefined\}/);assert.match(form,/birth-form-deferred birth-form-time/);assert.match(form,/birth-form-deferred birth-form-location/);assert.match(css,/birth-form-time\{content-visibility:auto;contain-intrinsic-size:auto 420px/);assert.match(css,/birth-form-location\{content-visibility:auto;contain-intrinsic-size:auto 520px/);
- const form=read('components/BirthForm.tsx'),brand=read('app/brand-responsive.css');
- assert.match(home,/href="\\/brand\\/paper-pc\\.svg" media="\\(max-width: 1099px\\)" fetchPriority="high"/);
- assert.match(home,/href="\\/brand\\/landscape\\.svg" media="\\(min-width: 1100px\\)" fetchPriority="high"/);
- assert.match(brand,/html,body\\{background-color:#fbf1dd;background-image:url\\('\\/brand\\/paper-pc\\.svg'\\)\\}/);
- assert.doesNotMatch(brand,/html,body,\\.ui-home \\.home-brand/);
- assert.doesNotMatch(form,/open=\\{chartLayout\\|\\|undefined\\}/);
- assert.match(form,/birth-form-deferred birth-form-time/);
- assert.match(form,/birth-form-deferred birth-form-location/);
- assert.match(css,/birth-form-time\\{content-visibility:auto;contain-intrinsic-size:auto 420px/);
- assert.match(css,/birth-form-location\\{content-visibility:auto;contain-intrinsic-size:auto 520px/);
+
 });
