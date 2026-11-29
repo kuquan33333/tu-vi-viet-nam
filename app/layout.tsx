@@ -9,6 +9,7 @@ import './remaining-ui.css';
 import './brand.css';
 import './brand-desktop.css';
 import './brand-responsive.css';
+import './face-intake.css';
 import AppChrome from '@/components/AppChrome';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { SITE_URL } from '@/lib/site';
