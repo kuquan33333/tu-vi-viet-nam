@@ -10,7 +10,8 @@ export function isActive(path:string,href:string){return href==='/'?path==='/':p
 const allLinks=[...desktopLinks,...toolLinks];
 export default function Header({path}:{path:string}){
  const [open,setOpen]=useState(false),[tools,setTools]=useState(false),menu=useRef<HTMLButtonElement>(null),toolButton=useRef<HTMLButtonElement>(null),toolRoot=useRef<HTMLDivElement>(null);
- useEffect(()=>{setOpen(false);setTools(false)},[path]);
+ const previousPath=useRef(path);
+ useEffect(()=>{if(previousPath.current!==path){previousPath.current=path;setOpen(false);setTools(false);}},[path]);
  useEffect(()=>{if(!open&&!tools)return;
   const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){if(open){setOpen(false);menu.current?.focus()}else{setTools(false);toolButton.current?.focus()}}};
   const outside=(e:PointerEvent)=>{if(tools&&!toolRoot.current?.contains(e.target as Node))setTools(false)};
