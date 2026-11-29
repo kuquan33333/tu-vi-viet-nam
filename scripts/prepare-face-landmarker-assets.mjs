@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = resolve(root, 'node_modules/@vladmandic/human/models');
 const target = resolve(root, 'public/models/face-landmarker');
+const MAX_ASSET_BYTES = 25 * 1024 * 1024;
 const sourceCommit = 'd0c4c83155fd2325dbb4725ffcaf0ed0109f319c';
 const assets = [
   { name: 'blazeface.json', bytes: 79038, gitBlobSha1: '1be76fe6535c09f3127bcee35a523a9d083609a1' },
@@ -18,6 +19,7 @@ await mkdir(target, { recursive: true });
 const manifest = [];
 for (const asset of assets) {
   const data = await readFile(resolve(source, asset.name));
+  if (data.byteLength > MAX_ASSET_BYTES) throw new Error(`Face model asset exceeds 25 MiB: ${asset.name}`);
   if (data.byteLength !== asset.bytes) {
     throw new Error(`Face model asset size mismatch for ${asset.name}: expected ${asset.bytes}, got ${data.byteLength}`);
   }
