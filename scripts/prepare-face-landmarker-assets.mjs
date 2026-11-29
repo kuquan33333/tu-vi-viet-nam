@@ -46,6 +46,6 @@ await writeFile(resolve(target, 'manifest.json'), JSON.stringify({
 await writeFile(resolve(target, 'THIRD_PARTY_NOTICES.txt'),
   'Face detection and face mesh model assets are derived from Google MediaPipe BlazeFace and FaceMesh.\n' +
   'The Human library documents that model assets inherit the original model source license.\n' +
-  'See ../../../../licenses/MEDIAPIPE-APACHE-2.0.txt and ../../../../licenses/HUMAN-MIT.txt.\n' +
+  'See ../../../licenses/MEDIAPIPE-APACHE-2.0.txt and ../../../../licenses/HUMAN-MIT.txt.\n' +
   'Only BlazeFace detection and FaceMesh geometry assets are copied. Age, gender, emotion, race, identity, face embedding and recognition models are not copied or enabled.\n');
 console.log(`Prepared ${manifest.length} verified local face model assets (${manifest.reduce((n, a) => n + a.bytes, 0)} bytes).`);
